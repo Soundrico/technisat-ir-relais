@@ -1,0 +1,89 @@
+# /config/packages/technisat.yaml
+input_select:
+  technisat_system:
+    name: Technisat System
+    options: [Eigen, HAIR]
+
+input_text:
+  technisat_lerntaste:
+    name: Technisat Lerntaste
+    max: 40
+
+# Code-Speicher: Attribute von Trigger-Sensoren überstehen Neustarts
+template:
+  - triggers:
+      - trigger: event
+        event_type: esphome.ir_relais_code
+        id: lernen
+      - trigger: event
+        event_type: technisat_loeschen
+        id: loeschen
+    conditions:
+      - condition: template
+        value_template: >
+          {{ trigger.id == 'loeschen'
+             or states('input_text.technisat_lerntaste') not in ['', 'unknown', 'unavailable'] }}
+    sensor:
+      - name: Technisat Codes
+        unique_id: technisat_codes
+        state: "{{ now().isoformat() }}"
+        attributes:
+          codes: >
+            {% set c = this.attributes.get('codes', {}) if this is defined else {} %}
+            {% if trigger.id == 'lernen' %}
+              {{ dict(c, **{states('input_text.technisat_lerntaste'): trigger.event.data.code}) }}
+            {% else %}
+              {{ dict(c.items() | rejectattr('0', 'eq', trigger.event.data.taste) | list) }}
+            {% endif %}
+
+script:
+  technisat_senden:
+    alias: Technisat senden
+    mode: queued
+    max: 10
+    fields:
+      taste:
+        required: true
+        selector: { text: }
+    sequence:
+      - variables:
+          code: "{{ (state_attr('sensor.technisat_codes', 'codes') or {}).get(taste, '') }}"
+      - condition: template
+        value_template: "{{ code | string | length > 0 }}"
+      - action: esphome.ir_relais_ir_senden
+        data:
+          code: "{{ (code.split(',') if code is string else code) | map('int') | list }}"
+
+  technisat_lernen:
+    alias: Technisat lernen
+    mode: restart
+    fields:
+      taste:
+        required: true
+        selector: { text: }
+    sequence:
+      - action: input_text.set_value
+        target: { entity_id: input_text.technisat_lerntaste }
+        data: { value: "{{ taste }}" }
+      - action: switch.turn_on
+        target: { entity_id: switch.ir_relais_lernmodus }
+      - wait_for_trigger:
+          - trigger: state
+            entity_id: sensor.technisat_codes
+        timeout: 30
+      - action: input_text.set_value
+        target: { entity_id: input_text.technisat_lerntaste }
+        data: { value: "" }
+      - action: switch.turn_off
+        target: { entity_id: switch.ir_relais_lernmodus }
+
+  technisat_loeschen:
+    alias: Technisat Taste löschen
+    fields:
+      taste:
+        required: true
+        selector: { text: }
+    sequence:
+      - event: technisat_loeschen
+        event_data:
+          taste: "{{ taste }}"

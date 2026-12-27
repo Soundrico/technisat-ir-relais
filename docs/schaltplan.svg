@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" font-family="sans-serif" font-size="13" fill="#111"><rect width="900" height="500" fill="#fff"/>
+<g fill="none" stroke="#111" stroke-width="1.5">
+<rect x="250" y="80" width="170" height="260" rx="4"/><rect x="50" y="115" width="90" height="210" rx="4"/><rect x="285" y="24" width="100" height="32" rx="4"/>
+<path d="M335 56V80M140 140H250M140 180H250M140 300H250M420 110H560V122"/><rect x="553" y="122" width="14" height="36"/>
+<path d="M560 158V176M560 192V220L545 232M549 176H571L560 192ZM549 192H571M420 240H465"/><rect x="465" y="233" width="36" height="14"/>
+<path d="M501 240H545M545 222V258M545 248L560 260V340M420 320H560M542 340H578M548 346H572M554 352H566M335 340V390"/><circle cx="553" cy="240" r="27"/>
+<rect x="250" y="390" width="170" height="90" rx="4"/><path d="M420 410H480M420 435H480M420 460H480"/>
+<circle cx="484" cy="410" r="4"/><circle cx="484" cy="435" r="4"/><circle cx="484" cy="460" r="4"/>
+<path d="M576 180L594 170M587 170H594L591 176M576 192L594 182M587 182H594L591 188M14 196L36 208M29 208H36L32 202M14 214L36 226M29 226H36L32 220"/>
+<path d="M655 20V480" stroke-dasharray="3 5"/>
+<rect x="725" y="110" width="110" height="56" rx="6"/><path d="M745 166V200M780 166V200M815 166V200"/><rect x="725" y="290" width="110" height="56" rx="6"/><path d="M745 346V380M780 346V380M815 346V380"/></g>
+<path d="M560 260L550 257L555 251Z"/><circle cx="560" cy="320" r="3.5"/>
+<text x="335" y="45" text-anchor="middle" font-weight="bold">USB 5 V</text>
+<text x="335" y="180" text-anchor="middle" font-weight="bold">Wemos</text>
+<text x="335" y="200" text-anchor="middle" font-weight="bold">D1 Mini</text>
+<text x="258" y="144" text-anchor="start">3V3</text>
+<text x="258" y="184" text-anchor="start">D5</text>
+<text x="258" y="304" text-anchor="start">GND</text>
+<text x="412" y="104" text-anchor="end">5V</text>
+<text x="412" y="234" text-anchor="end">D2</text>
+<text x="412" y="314" text-anchor="end">GND</text>
+<text x="335" y="332" text-anchor="middle">D1</text>
+<text x="95" y="100" text-anchor="middle" font-weight="bold">U1 KY-022</text>
+<text x="132" y="134" text-anchor="end">VCC</text>
+<text x="132" y="174" text-anchor="end">S</text>
+<text x="132" y="294" text-anchor="end">GND</text>
+<text x="582" y="138" text-anchor="start">R2 47 Ω</text>
+<text x="582" y="154" text-anchor="start">0,25 W</text>
+<text x="600" y="180" text-anchor="start">LED1</text>
+<text x="600" y="196" text-anchor="start">850 nm</text>
+<text x="590" y="244" text-anchor="start" font-weight="bold">T1</text>
+<text x="483" y="224" text-anchor="middle">R1 1 kΩ</text>
+<text x="540" y="218" text-anchor="end">C</text>
+<text x="533" y="258" text-anchor="middle">B</text>
+<text x="568" y="282" text-anchor="start">E</text>
+<text x="335" y="428" text-anchor="middle" font-weight="bold">K1 Relais-Shield</text>
+<text x="335" y="450" text-anchor="middle">5V und GND gesteckt</text>
+<text x="498" y="414" text-anchor="start">NO</text>
+<text x="498" y="439" text-anchor="start">COM</text>
+<text x="498" y="464" text-anchor="start">NC</text>
+<text x="780" y="60" text-anchor="middle" font-weight="bold">Transistor T1</text>
+<text x="780" y="95" text-anchor="middle" font-weight="bold">BC547 / PH2222</text>
+<text x="780" y="275" text-anchor="middle" font-weight="bold">PN2222A</text>
+<text x="780" y="143" text-anchor="middle">flache Seite</text>
+<text x="780" y="323" text-anchor="middle">flache Seite</text>
+<text x="745" y="222" text-anchor="middle" font-weight="bold">C</text>
+<text x="745" y="402" text-anchor="middle" font-weight="bold">E</text>
+<text x="780" y="222" text-anchor="middle" font-weight="bold">B</text>
+<text x="780" y="402" text-anchor="middle" font-weight="bold">B</text>
+<text x="815" y="222" text-anchor="middle" font-weight="bold">E</text>
+<text x="815" y="402" text-anchor="middle" font-weight="bold">C</text>
+</svg>

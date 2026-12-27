@@ -1,0 +1,147 @@
+esphome:
+  name: ir-relais
+  friendly_name: IR Relais
+
+esp8266:
+  board: d1_mini
+
+logger:
+
+globals:
+  - id: rc5_toggle              # wechselt bei jedem Senden aus HA
+    type: bool
+    initial_value: 'false'
+  - id: stumm_ab                # ab hier kurz nichts durchreichen
+    type: uint32_t
+    initial_value: '0'
+  - id: stumm_ms
+    type: uint32_t
+    initial_value: '0'
+
+api:
+  # empfohlen (Schluessel in secrets.yaml):
+  # encryption:
+  #   key: !secret api_key
+  reboot_timeout: 0s            # ohne HA nicht neu starten
+  actions:
+    - action: ir_senden         # in HA: esphome.ir_relais_ir_senden
+      variables:
+        code: int[]
+      then:
+        - globals.set: { id: stumm_ab, value: !lambda 'return millis();' }
+        - globals.set: { id: stumm_ms, value: '300' }   # eigenes Signal nicht zurücksenden
+        - remote_transmitter.transmit_raw:
+            transmitter_id: ir_tx
+            carrier_frequency: 38kHz
+            code: !lambda |-
+              // RC5 erkennen: in Halbbits zu 889 us zerlegen
+              std::vector<uint8_t> h{0};      // erste Haelfte des Startbits ist Pause
+              for (auto v : code) {
+                int d = v < 0 ? -v : v;
+                if (d < 600 || d > 2100) break;
+                h.insert(h.end(), d > 1334 ? 2 : 1, v > 0 ? 1 : 0);
+              }
+              if (h.size() == 27) h.push_back(0);
+              bool rc5 = h.size() == 28;
+              for (size_t i = 0; rc5 && i < 28; i += 2) rc5 = h[i] != h[i + 1];
+              if (!rc5) return code;          // anderes Protokoll: unveraendert
+              id(rc5_toggle) = !id(rc5_toggle);
+              h[4] = id(rc5_toggle) ? 0 : 1;  // 3. Bit = Toggle (1 = Pause, Puls)
+              h[5] = 1 - h[4];
+              std::vector<int32_t> out;
+              for (size_t i = 1; i < 28; i++) {
+                int32_t t = h[i] ? 889 : -889;
+                if (!out.empty() && (out.back() > 0) == (t > 0)) out.back() += t;
+                else out.push_back(t);
+              }
+              if (out.back() < 0) out.pop_back();
+              return out;
+
+ota:
+  - platform: esphome
+    # password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  reboot_timeout: 0s            # Durchreichen läuft auch ohne WLAN weiter
+
+remote_transmitter:
+  id: ir_tx
+  pin: D2
+  carrier_duty_percent: 33%
+
+remote_receiver:
+  id: ir_rx
+  pin:
+    number: D5
+    inverted: true
+    mode:
+      input: true
+      pullup: true
+  dump: all
+  buffer_size: 4kb
+  idle: 25ms
+  on_raw:
+    - if:
+        condition:
+          switch.is_on: lernmodus
+        then:                   # anlernen: an HA melden, nicht durchreichen
+          - if:
+              condition:
+                lambda: 'return x.size() >= 10;'   # Störimpulse/Repeats ignorieren
+              then:
+                - homeassistant.event:
+                    event: esphome.ir_relais_code
+                    data:
+                      code: !lambda |-
+                        std::string s;
+                        for (auto v : x) {
+                          if (!s.empty()) s += ',';
+                          s += std::to_string(v);
+                        }
+                        return s;
+                - globals.set: { id: stumm_ab, value: !lambda 'return millis();' }
+                - globals.set: { id: stumm_ms, value: '1000' }  # Wiederholungen schlucken
+                - switch.turn_off: lernmodus
+        else:                   # durchreichen mit 38-kHz-Träger
+          - if:
+              condition:
+                lambda: 'return millis() - id(stumm_ab) >= id(stumm_ms);'
+              then:
+                - remote_transmitter.transmit_raw:
+                    transmitter_id: ir_tx
+                    carrier_frequency: 38kHz
+                    code: !lambda 'return x;'
+
+# native HA-Infrarot-Entitäten (für HAIR)
+infrared:
+  - platform: ir_rf_proxy
+    name: IR Sender
+    remote_transmitter_id: ir_tx
+  - platform: ir_rf_proxy
+    name: IR Empfänger
+    receiver_frequency: 38kHz
+    remote_receiver_id: ir_rx
+
+switch:
+  - platform: gpio
+    name: Licht                 # Relais-Shield
+    pin: D1
+    restore_mode: ALWAYS_OFF
+  - platform: template
+    name: Lernmodus
+    id: lernmodus
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      - script.execute: lern_timeout
+    on_turn_off:
+      - script.stop: lern_timeout
+
+script:
+  - id: lern_timeout
+    mode: restart
+    then:
+      - delay: 30s
+      - switch.turn_off: lernmodus
